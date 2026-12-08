@@ -1,4 +1,4 @@
-import { humanPersonOf, type Event, type World } from '@brigue/core';
+import { humanPersonOf, PACING, type Event, type World } from '@brigue/core';
 
 import type { PlayerStore } from '../identity/players.ts';
 import type { Logger } from '../logger.ts';
@@ -33,6 +33,8 @@ export type TownOutcome =
       worldStartedAt: Date;
       /** Whole hours this town lived during the read. */
       hours: number;
+      /** Whole hours it still owes, past what one visit may play. */
+      hoursLeft: number;
       /** The newest page of the account's mail, in the order it happened. */
       messages: MessageView[];
       /** The newest page of the town's public chronicle, in time order. */
@@ -107,7 +109,8 @@ async function readTown(
 
       // The town is played inside the same lock as the read: two writers of one
       // town never play the same hour twice.
-      const target = hourAt(session.snapshot.worldStartedAt, at);
+      const wallHour = hourAt(session.snapshot.worldStartedAt, at);
+      const target = Math.min(wallHour, presence.presence.world.hour + PACING.visitCatchUpHours);
       const due = await playDue(
         session,
         presence.presence.world,
@@ -129,6 +132,7 @@ async function readTown(
         world: due.world,
         worldStartedAt: session.snapshot.worldStartedAt,
         hours: due.hours,
+        hoursLeft: Math.max(0, wallHour - due.world.hour),
         messages: mail.messages,
         chronicle,
         unread: mail.unread,

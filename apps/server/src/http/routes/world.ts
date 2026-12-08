@@ -59,6 +59,7 @@ export async function readWorld(
     unreadMessages: outcome.unread,
     summary: {
       hours: outcome.hours,
+      hoursLeft: outcome.hoursLeft,
     },
     // The projected state, not the world: hashing the world would reveal the
     // seed and with it every future the town has not lived yet.
@@ -124,6 +125,7 @@ export async function advanceHour(
     unreadMessages: outcome.unread,
     summary: {
       hours: outcome.hours,
+      hoursLeft: outcome.hoursLeft,
     },
     stateHash: hashJson(projection),
     deletionGraceDays: PACING.deletionGraceDays,
