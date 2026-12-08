@@ -201,6 +201,8 @@ propose another with your arguments, then rewrite its entry. Git keeps the histo
   one town costs it nothing. A server stopped a week plays that week at the next pass: no cap,
   because those hours were lived in real time and skipping them would leave the town lying about
   its own history.
+  A visit is the exception: it plays inside its request, so it stops at `PACING.visitCatchUpHours`,
+  says how many hours are left, and leaves them owed to the next pass or visit.
   The price is a component to watch: a stopped scheduler leaves every screen healthy and the towns
   frozen, so the lag of the town furthest behind is what an operator alerts on — the world's hour
   no longer says it, since every town keeps its own.

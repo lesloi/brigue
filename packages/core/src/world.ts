@@ -503,6 +503,10 @@ export const PACING = {
   // the player can come back, and the scheduler erases the identity at the
   // deadline. Calibration, not a rule.
   deletionGraceDays: 7,
+  // A visit plays inside its request, under the town's lock: past a client or
+  // proxy timeout it rolls back and the town stays shut. Two days keeps the
+  // answer short; the scheduled pass has no such bound. Calibration, not a rule.
+  visitCatchUpHours: 48,
 } as const;
 
 export const START_YEAR = 1401;

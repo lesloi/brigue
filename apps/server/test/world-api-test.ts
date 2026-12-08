@@ -56,6 +56,7 @@ interface WorldBody {
   unreadMessages: number;
   summary: {
     hours: number;
+    hoursLeft: number;
   };
   stateHash: string;
   dev?: boolean;
@@ -265,7 +266,7 @@ describe('GET /api/world', () => {
     expect(first.world.hour).toBe(1);
   });
 
-  it('catches a month up when the scheduler never ran, and keeps the newest page', async () => {
+  it('answers a month-behind visit with one cap of hours, and says what is left', async () => {
     // Arrange: the loop is down; a visit is the only thing that wakes the town.
     const harness = await start();
     await harness.lapse(30 * 24 * HOUR);
@@ -274,8 +275,9 @@ describe('GET /api/world', () => {
     const body = await worldBody(harness);
 
     // Assert
-    expect(body.summary.hours).toBe(720);
-    expect(body.world.hour).toBe(721);
+    const cap = PACING.visitCatchUpHours;
+    expect(body.summary).toEqual({ hours: cap, hoursLeft: 720 - cap });
+    expect(body.world.hour).toBe(1 + cap);
     // The player was dormant for the whole month, so its workshops idled and it
     // got no message; the badge counts nothing.
     expect(body.messages).toEqual([]);
@@ -284,7 +286,7 @@ describe('GET /api/world', () => {
     expect(body.chronicle.length).toBeGreaterThan(0);
     for (const line of body.chronicle) {
       expect(line.type).toBe('council.election_held');
-      expect(Number(line.at)).toBeLessThanOrEqual(720);
+      expect(Number(line.at)).toBeLessThanOrEqual(cap);
     }
   });
 
@@ -309,7 +311,7 @@ describe('GET /api/world', () => {
   it('shows the same newest page on every read', async () => {
     // Arrange: a month of entries, far more than one page.
     const harness = await start();
-    await harness.lapse(30 * 24 * HOUR);
+    await harness.advance(30 * 24 * HOUR);
     const first = await worldBody(harness);
 
     // Act

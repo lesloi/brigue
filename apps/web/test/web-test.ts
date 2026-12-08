@@ -297,15 +297,27 @@ describe('countdownText', () => {
 
 describe('catchUpText', () => {
   it('agrees with a single hour', () => {
-    expect(catchUpText({ hours: 1 })).toBe('1 heure vécue depuis votre dernière visite.');
+    expect(catchUpText({ hours: 1, hoursLeft: 0 })).toBe('1 heure vécue depuis votre dernière visite.');
   });
 
   it('pluralises above one', () => {
-    expect(catchUpText({ hours: 2 })).toBe('2 heures vécues depuis votre dernière visite.');
+    expect(catchUpText({ hours: 2, hoursLeft: 0 })).toBe('2 heures vécues depuis votre dernière visite.');
   });
 
   it('says nothing when the visit owes nothing', () => {
-    expect(catchUpText({ hours: 0 })).toBeNull();
+    expect(catchUpText({ hours: 0, hoursLeft: 0 })).toBeNull();
+  });
+
+  it('says what the visit left to play', () => {
+    expect(catchUpText({ hours: 48, hoursLeft: 120 })).toBe(
+      '48 heures vécues depuis votre dernière visite. 120 heures restent à jouer.',
+    );
+  });
+
+  it('agrees with a single hour left', () => {
+    expect(catchUpText({ hours: 48, hoursLeft: 1 })).toBe(
+      '48 heures vécues depuis votre dernière visite. 1 heure reste à jouer.',
+    );
   });
 });
 

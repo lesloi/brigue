@@ -84,5 +84,9 @@ export function catchUpText(summary: WorldResponse['summary']): string | null {
     parts.push(`${hours(summary.hours)} vécue${summary.hours > 1 ? 's' : ''} depuis votre dernière visite.`);
   }
 
+  if (summary.hoursLeft >= 1) {
+    parts.push(`${hours(summary.hoursLeft)} reste${summary.hoursLeft > 1 ? 'nt' : ''} à jouer.`);
+  }
+
   return parts.length === 0 ? null : parts.join(' ');
 }
